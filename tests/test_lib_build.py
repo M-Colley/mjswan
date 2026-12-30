@@ -19,12 +19,17 @@ from __future__ import annotations
 
 import hashlib
 import re
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
+from urllib.parse import urljoin, urlsplit
+from urllib.request import urlopen
 
 import pytest
 
 import mjswan
-from mjswan.build.frontend import ClientBuilder
+from mjswan.build.frontend import ClientBuilder, install_spa
 
 TEMPLATE_DIR = Path(mjswan.__file__).parent / "template"
 
@@ -160,8 +165,7 @@ class TestLibBuild:
 
         The engine is loaded from a versioned CDN path, so `new URL("/x", …)` resolves to
         `cdn.jsdelivr.net/x` instead of `cdn.jsdelivr.net/npm/mjswan@<v>/dist/x`. Vite emits
-        exactly that from its default `/` base, hence `base: './'`. The SPA keeps the
-        absolute form to honour `MJSWAN_BASE_PATH`, and is not scanned here.
+        exactly that from its default `/` base, hence `base: './'`.
         """
         rooted = re.compile(r"""new URL\(\s*["'`]/""")
         offenders = [
@@ -348,6 +352,40 @@ class TestDistDeduplication:
             if w.parent != full_dist / "assets"
         ]
         assert not stray, f"WASM emitted outside dist/assets/: {stray}"
+
+
+@pytest.mark.slow
+class TestSpaDeployment:
+    @pytest.mark.parametrize("mount", ["/", "/myrepo/", "/_f/v1/"])
+    def test_one_spa_serves_from_each_directory(self, full_dist, tmp_path, mount):
+        site = tmp_path / mount.strip("/")
+        site.mkdir(parents=True, exist_ok=True)
+        assert install_spa(site, full_dist.parent)
+        handler = partial(SimpleHTTPRequestHandler, directory=tmp_path)
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            worker = Thread(target=server.serve_forever)
+            worker.start()
+            try:
+                page = f"http://127.0.0.1:{server.server_port}{mount}"
+                with urlopen(page, timeout=5) as response:
+                    html = response.read().decode()
+                urls = re.findall(r'\b(?:src|href)="([^"]+)"', html)
+                assert any(urlsplit(url).path.endswith(".js") for url in urls)
+                assert any(urlsplit(url).path.endswith(".css") for url in urls)
+                assert any(urlsplit(url).path.endswith("logo.svg") for url in urls)
+                for url in urls:
+                    resource = urljoin(page, url)
+                    resolved = urlsplit(resource)
+                    assert resolved.scheme == "http"
+                    assert resolved.netloc == urlsplit(page).netloc
+                    path = resolved.path
+                    assert path.startswith(mount), resource
+                    asset = site / path[len(mount) :]
+                    with urlopen(resource, timeout=5) as response:
+                        assert response.read() == asset.read_bytes()
+            finally:
+                server.shutdown()
+                worker.join()
 
 
 @pytest.mark.slow

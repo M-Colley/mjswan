@@ -21,7 +21,7 @@ TASK_ID = "Mjlab-Velocity-Flat-Unitree-G1"
 
 def setup_builder() -> mjswan.Builder:
     """Return the configured builder, not yet built."""
-    builder = mjswan.Builder(base_path=os.getenv("MJSWAN_BASE_PATH", "/"))
+    builder = mjswan.Builder()
     project = builder.add_project(name="mjswan Demo")
 
     # The task carries the model and the whole MDP (observations, commands, actions,
@@ -57,7 +57,6 @@ def main():
     """Main entry point for the simple demo.
 
     Environment variables:
-        MJSWAN_BASE_PATH: Base path for deployment (default: '/')
         MJSWAN_NO_LAUNCH: Set to '1' to skip launching the browser
     """
     app = setup_builder().build()

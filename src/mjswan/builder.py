@@ -28,9 +28,6 @@ class Builder:
     return handles, so an app is configured hierarchically.
 
     Args:
-        base_path: URL prefix for a subdirectory deployment, e.g. ``"/mjswan/"`` when
-            the site lives at ``https://user.github.io/mjswan/``. See
-            [Deployment](../guides/deployment.md#the-base_path-setting).
         gtm_id: Google Tag Manager container ID (e.g. ``"GTM-XXXXXXX"``). When given,
             the GTM snippet is injected into the built HTML.
         mt: Enable multi-threaded MuJoCo WASM. It requires Cross-Origin Isolation, so
@@ -55,16 +52,14 @@ class Builder:
 
     def __init__(
         self,
-        base_path: str = "/",
+        *,
         gtm_id: str | None = None,
         mt: bool = False,
         debug: bool = False,
-        *,
         license: str | os.PathLike[str] | None = None,
         copyright: str | None = None,
     ) -> None:
         self._projects: list[ProjectConfig] = []
-        self._base_path = base_path
         self._gtm_id = gtm_id
         self._mt = mt
         self._debug = debug
@@ -83,7 +78,6 @@ class Builder:
         project_name: str = "mjlab",
         play: bool | None = None,
         env_cfg: Any | None = None,
-        base_path: str = "/",
         gtm_id: str | None = None,
         mt: bool = False,
         debug: bool = False,
@@ -118,7 +112,6 @@ class Builder:
                 being mutually exclusive with ``env_cfg``, and is forwarded unresolved.
             env_cfg: Pre-loaded (and possibly edited) env config, forwarded as is. See
                 [ProjectHandle.add_scene_mjlab][].
-            base_path: As for [Builder][].
             gtm_id: As for [Builder][].
             mt: As for [Builder][].
             debug: As for [Builder][].
@@ -148,7 +141,7 @@ class Builder:
             app = builder.build()
             ```
         """
-        builder = cls(base_path=base_path, gtm_id=gtm_id, mt=mt, debug=debug)
+        builder = cls(gtm_id=gtm_id, mt=mt, debug=debug)
         builder.add_project_mjlab(
             task_id,
             run_path=run_path,
@@ -339,7 +332,6 @@ class Builder:
         write_app(
             self._projects,
             output_path,
-            base_path=self._base_path,
             gtm_id=self._gtm_id,
             mt=self._mt,
             debug=self._debug,

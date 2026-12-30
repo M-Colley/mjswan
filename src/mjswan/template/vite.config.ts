@@ -224,7 +224,7 @@ export default defineConfig({
     mantineCssPlugin(),
     thirdPartyLicensesPlugin(),
   ],
-  base: process.env.MJSWAN_BASE_PATH || '/',
+  base: './',
   define: {
     __APP_VERSION__: JSON.stringify(getVersionFromPython()),
     __MUJOCO_MT__: JSON.stringify(isMt),

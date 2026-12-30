@@ -387,13 +387,13 @@ class TestNodeenv:
         cb = ClientBuilder(tmp_path)
 
         cb.install_dependencies()
-        cb.run_build_script("build:spa", env={"MJSWAN_BASE_PATH": "/sub/"})
+        cb.run_build_script("build:spa", env={"MJSWAN_DEBUG": "1"})
 
         node_dir = str(cb._get_node_bin().parent)
         assert [cmd[1:] for cmd, _ in calls] == [["install"], ["run", "build:spa"]]
         for _, kw in calls:
             assert kw["env"]["PATH"].split(os.pathsep) == [node_dir, "/opt/node22/bin"]
-        assert calls[1][1]["env"]["MJSWAN_BASE_PATH"] == "/sub/"
+        assert calls[1][1]["env"]["MJSWAN_DEBUG"] == "1"
 
 
 class TestFrontendBuildCache:
@@ -404,13 +404,24 @@ class TestFrontendBuildCache:
         dist = tmp_path / "dist"
         dist.mkdir()
         (dist / "index.html").write_text("<!doctype html>")
-        meta = cb._build_meta(base_path="/", gtm_id=None, mt=False, debug=False)
+        meta = cb._build_meta(gtm_id=None, mt=False, debug=False)
         (dist / ".mjswan-build-meta.json").write_text(json.dumps(meta))
 
         assert cb._cached_spa_matches(meta) is True
-        # A different base_path must invalidate the cache.
-        other = cb._build_meta(base_path="/sub/", gtm_id=None, mt=False, debug=False)
+        other = cb._build_meta(gtm_id="GTM-TEST", mt=False, debug=False)
         assert cb._cached_spa_matches(other) is False
+
+    def test_legacy_spa_cannot_be_reused_as_a_relative_build(self, tmp_path):
+        cb = ClientBuilder(tmp_path)
+        dist = tmp_path / "dist"
+        dist.mkdir()
+        (dist / "index.html").write_text('<script src="/assets/app.js"></script>')
+        old_meta = cb._build_meta(gtm_id=None, mt=False, debug=False)
+        old_meta["base_path"] = "/"
+        (dist / ".mjswan-build-meta.json").write_text(json.dumps(old_meta))
+
+        with pytest.raises(RuntimeError, match="no matching prebuilt"):
+            cb.build(build_frontend=False)
 
     def test_build_frontend_false_without_cache_raises(self, tmp_path):
         with pytest.raises(RuntimeError, match="no matching prebuilt"):

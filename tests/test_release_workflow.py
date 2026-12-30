@@ -174,8 +174,8 @@ def test_pypi_release_marks_the_tree_it_ships():
 
 @pytest.mark.parametrize(
     "options",
-    [{}, {"base_path": "/sub/"}, {"gtm_id": "GTM-TEST"}, {"mt": True}, {"debug": True}],
-    ids=["default", "base_path", "gtm_id", "mt", "debug"],
+    [{}, {"gtm_id": "GTM-TEST"}, {"mt": True}, {"debug": True}],
+    ids=["default", "gtm_id", "mt", "debug"],
 )
 def test_the_wheel_spa_is_reused_by_the_default_build_alone(
     tmp_path, monkeypatch, options
@@ -192,6 +192,8 @@ def test_the_wheel_spa_is_reused_by_the_default_build_alone(
     monkeypatch.setattr("mjswan.build.frontend.TEMPLATE_DIR", template)
     run = _pypi_step(MARK_STEP)["run"]
     exec(run.split("<<'PY'\n", 1)[1].rsplit("PY", 1)[0], {})
+    marker = json.loads((template / "dist" / ".mjswan-build-meta.json").read_text())
+    assert "base_path" not in marker
 
     builds: list[str] = []
     monkeypatch.setattr(ClientBuilder, "create_env", lambda self, clean=False: None)

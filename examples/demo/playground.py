@@ -1044,7 +1044,6 @@ def add_pick_cube(
 def setup_builder() -> mjswan.Builder:
     """Return the configured builder, not yet built."""
     builder = mjswan.Builder(
-        base_path=os.getenv("MJSWAN_BASE_PATH", "/"),
         license="Apache-2.0",
         copyright="mjswan Developers",
     )
@@ -1090,7 +1089,6 @@ def main():
     """Build every scene and open the app.
 
     Environment variables:
-        MJSWAN_BASE_PATH: Base path for deployment (default: '/')
         MJSWAN_NO_LAUNCH: Set to '1' to skip launching the browser
     """
     app = setup_builder().build()

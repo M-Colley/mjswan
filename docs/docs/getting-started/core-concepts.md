@@ -32,7 +32,6 @@ Constructor arguments:
 
 | Argument | Default | Purpose |
 |---|---|---|
-| `base_path` | `"/"` | URL prefix when hosting at a subdirectory (e.g. `"/mjswan/"` for a GitHub Pages project page) |
 | `gtm_id` | `None` | Google Tag Manager container ID; injects the GTM snippet when set |
 | `mt` | `False` | Multi-threaded MuJoCo WASM. Requires [Cross-Origin Isolation](../guides/deployment.md#cross-origin-isolation-headers-for-multi-threading) |
 | `debug` | `False` | Keep browser console messages in the built bundle |
@@ -399,7 +398,6 @@ manifest and the project directories with no engine in it, which `mjswan info` a
 
 | Variable | Effect |
 |---|---|
-| `MJSWAN_BASE_PATH` | The asset base `examples/demo/main.py` and `simple.py` pass to `Builder(base_path=)`, which is what the Vite build uses; mjswan does not read the variable itself. Useful in CI pipelines. |
 | `MJSWAN_NO_LAUNCH` | Read by `examples/demo/main.py` and `simple.py` to skip `app.launch()` after building. Honor it in your own build scripts to make them CI-friendly. |
 | `MJSWAN_TOKEN` | Access token for [`mjswan publish`](../guides/publishing.md); skips the interactive login. |
 | `MJSWAN_API_BASE` / `MJSWAN_WEB_BASE` | Override the mjswan Cloud API and web endpoints. |

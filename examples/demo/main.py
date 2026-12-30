@@ -677,7 +677,6 @@ def _add_showcase(builder: mjswan.Builder, repo_onnx: list[str]) -> None:
 def setup_builder() -> mjswan.Builder:
     """Assemble the demo. Fetches from mjlab and the public Hub, with no credentials."""
     builder = mjswan.Builder(
-        base_path=os.getenv("MJSWAN_BASE_PATH", "/"),
         gtm_id="GTM-W79HQ38W",
         license="Apache-2.0",
         copyright="mjswan Developers",
@@ -692,7 +691,6 @@ def main() -> None:
     """Main entry point for the demo application.
 
     Environment variables:
-        MJSWAN_BASE_PATH: Base path for deployment (default: '/')
         MJSWAN_NO_LAUNCH: Set to '1' to skip launching the browser
         MJSWAN_SKIP_BUILD: Set to '1' to skip build and launch the pre-built app
     """

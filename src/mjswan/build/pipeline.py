@@ -74,7 +74,6 @@ def write_app(
     projects: list[ProjectConfig],
     output_path: Path,
     *,
-    base_path: str = "/",
     gtm_id: str | None = None,
     mt: bool = False,
     debug: bool = False,
@@ -85,7 +84,7 @@ def write_app(
     ``output_path`` must be missing, empty or a previous build, which is replaced; any
     other directory is refused before anything is deleted. The app is written to a
     directory beside it and moved into place once complete, so a build that fails
-    leaves the previous one. ``base_path``, ``gtm_id``, ``mt`` and ``debug`` are the
+    leaves the previous one. ``gtm_id``, ``mt`` and ``debug`` are the
     frontend build's options (see ``frontend.ClientBuilder.build``);
     ``build_frontend`` forces or skips the Node build.
     """
@@ -98,7 +97,6 @@ def write_app(
         _write_app(
             projects,
             staging,
-            base_path=base_path,
             gtm_id=gtm_id,
             mt=mt,
             debug=debug,
@@ -162,7 +160,6 @@ def _write_app(
     projects: list[ProjectConfig],
     output_path: Path,
     *,
-    base_path: str,
     gtm_id: str | None,
     mt: bool,
     debug: bool,
@@ -177,7 +174,6 @@ def _write_app(
             print("Building the mjswan application...")
             client_builder = ClientBuilder(template_dir)
             client_builder.build(
-                base_path=base_path,
                 gtm_id=gtm_id,
                 mt=mt,
                 debug=debug,

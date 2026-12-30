@@ -229,7 +229,7 @@ the first added); a URL picks another by its id, the sanitized name: `?project=h
 `?scene=g1`.
 
 ```python
-builder = mjswan.Builder(base_path="/demo/")
+builder = mjswan.Builder()
 
 quadrupeds = builder.add_project(name="Quadrupeds", default=True)
 quadrupeds.add_scene(spec=mujoco.MjSpec.from_file("go2/scene.xml"), name="Go2")
@@ -334,16 +334,14 @@ scene.add_splat(
 
 ## Headless build (CI-friendly)
 
-`build()` writes `dist/` and returns; `launch()` is the blocking part. Gate it on an
-environment variable so the same script works locally and in CI, the convention
-`examples/demo/main.py` and `simple.py` follow. mjswan reads neither variable itself:
+`build()` writes `dist/` and returns. Gate the blocking `launch()` call on an environment variable so the same script works locally and in CI. `examples/demo/main.py` and `simple.py` use this convention.
 
 ```python
 import os
 
 import mjswan
 
-builder = mjswan.Builder(base_path=os.environ.get("MJSWAN_BASE_PATH", "/"))
+builder = mjswan.Builder()
 ...
 app = builder.build()
 if not os.environ.get("MJSWAN_NO_LAUNCH"):
@@ -351,7 +349,7 @@ if not os.environ.get("MJSWAN_NO_LAUNCH"):
 ```
 
 ```bash
-MJSWAN_NO_LAUNCH=1 MJSWAN_BASE_PATH=/myrepo/ python build.py
+MJSWAN_NO_LAUNCH=1 python build.py
 ```
 
 See [Deployment](../guides/deployment.md) for GitHub Pages and CI/CD setup, or

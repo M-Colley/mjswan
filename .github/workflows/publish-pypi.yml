@@ -74,7 +74,7 @@ jobs:
           uv run --locked --python 3.12 python - <<'PY'
           import json
           from mjswan.build.frontend import TEMPLATE_DIR, ClientBuilder
-          meta = ClientBuilder(TEMPLATE_DIR)._build_meta("/", None, False, False)
+          meta = ClientBuilder(TEMPLATE_DIR)._build_meta(gtm_id=None, mt=False, debug=False)
           (TEMPLATE_DIR / "dist" / ".mjswan-build-meta.json").write_text(json.dumps(meta))
           PY
 

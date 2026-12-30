@@ -346,7 +346,7 @@ class ClientBuilder:
         return True
 
     def _build_meta(
-        self, base_path: str, gtm_id: str | None, mt: bool, debug: bool
+        self, gtm_id: str | None, mt: bool, debug: bool
     ) -> dict[str, object]:
         """Cache key for a built SPA: version + build opts + a source fingerprint.
 
@@ -358,7 +358,6 @@ class ClientBuilder:
 
         return {
             "version": __version__,
-            "base_path": base_path,
             "gtm_id": gtm_id,
             "mt": mt,
             "debug": debug,
@@ -417,6 +416,7 @@ class ClientBuilder:
         if not (dist / "index.html").exists() or not marker.exists():
             return False
         try:
+            # An older marker can describe an SPA with origin-rooted asset URLs.
             return json.loads(marker.read_text()) == meta
         except (OSError, json.JSONDecodeError):
             return False
@@ -425,7 +425,6 @@ class ClientBuilder:
         self,
         *,
         clean: bool = False,
-        base_path: str = "/",
         gtm_id: str | None = None,
         mt: bool = False,
         debug: bool = False,
@@ -436,9 +435,9 @@ class ClientBuilder:
         ``build_frontend``: True forces a build; False requires a matching cached
         artifact (raises otherwise); None (default) reuses the cache when it
         matches and builds only when it doesn't. The SPA is project-independent,
-        so the cache is keyed on the mjswan version + base_path/gtm_id/mt/debug.
+        so the cache is keyed on the version, source fingerprint, and build options.
         """
-        meta = self._build_meta(base_path, gtm_id, mt, debug)
+        meta = self._build_meta(gtm_id, mt, debug)
         if not clean and build_frontend is not True and self._cached_spa_matches(meta):
             print("✓ Reusing cached frontend build (dist/)")
             return
@@ -450,7 +449,7 @@ class ClientBuilder:
             self.create_env(clean=clean)
             self.sync_version_from_python()
             self.install_dependencies(clean=clean)
-            env: dict[str, str] = {"MJSWAN_BASE_PATH": base_path}
+            env: dict[str, str] = {}
             if gtm_id:
                 env["MJSWAN_GTM_ID"] = gtm_id
             if mt:
@@ -486,8 +485,8 @@ def build_client(
     project_dir: Path,
     clean: bool = False,
     script: str = "build",
-    base_path: str = "/",
+    *,
     mt: bool = False,
 ) -> None:
     builder = ClientBuilder(project_dir)
-    builder.build(clean=clean, base_path=base_path, mt=mt)
+    builder.build(clean=clean, mt=mt)

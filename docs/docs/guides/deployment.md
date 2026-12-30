@@ -8,28 +8,11 @@ mjswan produces a fully static site: the output of `builder.build()` can be serv
 
 !!! tip "Or skip hosting entirely"
     [`mjswan publish`](publishing.md) uploads a build's data files to mjswan Cloud and hands
-    back a URL: no static host, no `base_path`, no headers to configure.
+    back a shareable URL.
 
-## The `base_path` setting
+## Hosting at a root or subdirectory
 
-When your site lives at the root of a domain (`https://example.com/`), the default `base_path="/"` works without any changes.
-
-When your site lives at a subdirectory, the typical case for GitHub Pages project pages (`https://user.github.io/myrepo/`), you must tell mjswan about the prefix so asset URLs resolve correctly:
-
-```python
-builder = mjswan.Builder(base_path="/myrepo/")
-```
-
-To avoid hardcoding it, read it from an environment variable in your script, as
-`examples/demo/main.py` does; mjswan does not read the variable itself:
-
-```python
-builder = mjswan.Builder(base_path=os.environ.get("MJSWAN_BASE_PATH", "/"))
-```
-
-```bash
-MJSWAN_BASE_PATH=/myrepo/ python build.py
-```
+The same build works at `https://example.com/` and `https://user.github.io/myrepo/`. The browser resolves asset links against the page's directory. Configure the host to redirect `/myrepo` to `/myrepo/` if it serves an index for directory URLs.
 
 ## GitHub Pages
 
@@ -69,7 +52,6 @@ jobs:
       - name: Build
         run: uv run python build.py
         env:
-          MJSWAN_BASE_PATH: /myrepo/
           MJSWAN_NO_LAUNCH: "1"
 
       - name: Deploy to GitHub Pages
@@ -80,7 +62,7 @@ jobs:
 ```
 
 !!! note
-    Replace `myrepo` with your actual repository name. The Pages source should be set to the `gh-pages` branch (created automatically by `peaceiris/actions-gh-pages`).
+    Set the Pages source to the `gh-pages` branch, which the workflow creates.
 
 ## Netlify
 
@@ -93,8 +75,6 @@ For CI builds, set the build command and publish directory:
 | Build command | `python build.py` |
 | Publish directory | `dist` |
 
-No `base_path` change is needed when deploying to a Netlify root domain.
-
 ## Cloudflare Pages
 
 Same shape as Netlify, and the same `_headers` file works: mjswan writes one when
@@ -103,8 +83,6 @@ output directory `dist`. The
 [GentleHumanoid](https://mjswan-gentlehumanoid.pages.dev/){:target="_blank"} and
 [MuscleMimic](https://mjswan-musclemimic.pages.dev/){:target="_blank"} demos are deployed
 this way.
-
-No `base_path` change is needed on a `*.pages.dev` root domain.
 
 !!! warning "25 MiB per file"
     Cloudflare Pages refuses any single file above 25 MiB, and nothing the engine itself

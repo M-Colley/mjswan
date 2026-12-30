@@ -191,7 +191,7 @@ class MjswanApp:
         atexit.register(shutil.rmtree, app_dir, ignore_errors=True)
         unpack_document(source, app_dir)
         if (TEMPLATE_DIR / "package.json").exists():
-            ClientBuilder(TEMPLATE_DIR).build(base_path="/")
+            ClientBuilder(TEMPLATE_DIR).build()
         if not install_spa(app_dir):
             raise RuntimeError(
                 f"No built engine at {TEMPLATE_DIR / 'dist'}, so {source.name} cannot be "

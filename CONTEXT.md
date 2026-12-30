@@ -103,7 +103,7 @@ assets/              Demo animation (WebP) and banner SVG
 ## Python object model (fluent API)
 
 ```
-Builder(base_path, gtm_id, mt, debug)
+Builder(gtm_id=..., mt=..., debug=...)
   ├── Builder.from_mjlab(task_id, run_path=..., play=...) → Builder  # classmethod factory
   ├── .add_project_mjlab(task_id, run_path=..., play=...) → ProjectHandle
   └── .add_project(name, default=False) → ProjectHandle      # id = name2id(name)

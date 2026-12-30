@@ -23,7 +23,7 @@ Two rules generate the layout:
 - **Every ownership level gets a directory.** Project and scene are the levels at which ids are guaranteed, so each is a directory. A W&B comparison names its checkpoints `model_0`, `model_50`, … in every scene, so a flat `policy/<id>.onnx` would let them overwrite each other.
 - **Within a scene, only a kind that can hold more than one file gets a box.** `scene.mjz` is one file per scene and sits directly in the scene directory; `mdp/`, `policy/` and `assets/` can each hold many.
 
-There are no per-project `index.html` copies: the SPA selects a project from `?project=` against its build-time base URL, so a URL like `…/<project-id>/` is a 404 rather than the wrong project.
+The build writes one `index.html` for the app. The SPA reads `?project=` at the app's directory URL. A URL like `…/<project-id>/` returns 404.
 
 ## Manifest rules
 

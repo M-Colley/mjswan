@@ -4,9 +4,7 @@ icon: octicons/cloud-16
 
 # Publishing to mjswan Cloud
 
-[Deployment](deployment.md) covers hosting a built `dist/` yourself. mjswan Cloud is the
-alternative: upload only the *data* files and get a hosted page back, with no static host
-to configure and no `base_path` to get right.
+[Deployment](deployment.md) covers hosting a built `dist/` yourself. mjswan Cloud accepts the data files and returns a URL for the hosted app.
 
 !!! note "Beta"
     mjswan Cloud is in beta. The `publish` verb, the token env vars, and the URL shape are
