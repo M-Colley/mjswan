@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A scene with no camera set opens as in MuJoCo's own viewer**, framed to its model's size instead of from 4 m.
   `ViewerConfig`'s camera fields are None until set, and the build takes each unset one from the model. ([#283](https://github.com/ttktjmt/mjswan/pull/283))
 
+### Removed
+
+- The `base_path` option is gone because the app now loads assets relative to its own directory. ([#303](https://github.com/ttktjmt/mjswan/pull/303))
+
 ### Fixed
 
 - **`add_policy_wandb` with several runs gives each run's policies that run's tracking motion.**
